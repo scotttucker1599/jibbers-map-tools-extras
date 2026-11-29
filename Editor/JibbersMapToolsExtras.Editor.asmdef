@@ -1,0 +1,14 @@
+{
+    "name": "JibbersMapToolsExtras.Editor",
+    "rootNamespace": "",
+    "references": ["fun.jibbers.map-tools", "fun.jibbers.map-tools.Editor"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

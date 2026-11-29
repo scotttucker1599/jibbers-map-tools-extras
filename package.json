@@ -1,0 +1,9 @@
+{
+  "name": "com.scotttucker1599.jibbers-map-tools-extras",
+  "version": "1.0.0",
+  "displayName": "Jibbers Map Tools Extras",
+  "description": "Community editor tools for making Jibbers maps: jump & kicker placer, object placer with auto lips and fences, object inserter, terrain importer, rail library generator, auto colliders and more. Works alongside the official Jibbers Map Tools package.",
+  "unity": "6000.0",
+  "author": { "name": "scotttucker1599", "url": "https://github.com/scotttucker1599" },
+  "keywords": ["jibbers", "map", "snowboard", "ski", "level editor"]
+}
