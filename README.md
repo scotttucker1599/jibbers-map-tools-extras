@@ -10,7 +10,7 @@ Community editor tools for making maps for **Jibbers**, built on top of the offi
    ```
    https://github.com/scotttucker1599/jibbers-map-tools-extras.git
    ```
-3. The tools appear under the **Tools → Jibbers** and **Tools → Shredsauce** menus.
+3. The tools appear under the **Tools → Jibbers** menu.
 
 Requires Unity 6 (made with 6000.3) and URP, like the Jibbers template.
 
@@ -18,7 +18,7 @@ Requires Unity 6 (made with 6000.3) and URP, like the Jibbers template.
 
 | Menu | What it does |
 |---|---|
-| **Tools → Shredsauce → Jump Placer** | Click to place jumps (kicker, deck, landing) carved into the terrain. Shapes come from 193 real park jumps measured from Shredsauce maps (Small / Medium / Large / XL presets), or set your own. **Kicker only** mode places just a kicker with adjustable length. Full undo. |
+| **Tools → Jibbers → Jump Placer** | Click to place jumps (kicker, deck, landing) carved into the terrain. Shapes come from 193 real park jumps measured from real park maps (Small / Medium / Large / XL presets), or set your own. **Kicker only** mode places just a kicker with adjustable length. Full undo. |
 | **Tools → Jibbers → Object Placer** | Browse objects in a thumbnail grid (game placeholders, the generated rail library, your own models) and click to place them on the snow. Follows slope, auto-aims down the fall line, and **auto-builds snow lips** in front of rails and boxes. **Fence mode**: click points and it lays copies of any object end to end along the line. |
 | **Tools → Jibbers → Object Inserter** | Turn any model into a Jibbers object: choose **Rail / Snow / Generic**, adds colliders the exporter accepts. Every model you import is set to **Read/Write** automatically. |
 | **Tools → Jibbers → Terrain Importer** | Load a heightmap (PNG / JPG / EXR / 16-bit RAW) or an existing TerrainData and put it anywhere: as a **new terrain** set up for the Map Exporter, or **stamped into** your terrain (replace, raise, max or min), rotated and scaled. Full undo. |
@@ -30,12 +30,12 @@ Requires Unity 6 (made with 6000.3) and URP, like the Jibbers template.
 ### Extra scripts
 
 - `Editor/MapBuilders` – the scripts that built two example maps (a terrain park and a map from an FBX). They need their own data files, so treat them as examples of building a whole map from code.
-- `Editor/ShredsaucePort` – scripts used to port Shredsauce map data and to measure its jumps (they produced `ShredsauceJumpLibrary.json`). They need that map data, which isn't included.
+- `Editor/MapPort` – scripts used to port another game's map data and to measure its jumps (they produced `JibbersJumpLibrary.json`). They need that map data, which isn't included.
 - `Tools~/python` – helper scripts (Unity doesn't import this folder): a binary FBX reader, glTF/GLB inspector and converter, jump measuring scripts, and a Blender batch script for downloading Sketchfab models with your own API key.
 
 ## Notes
 
-- No game assets are included: no models, textures or data ripped from Jibbers or Shredsauce, and no Sketchfab downloads. Only code and measured jump shape numbers.
+- No game assets are included: no models, textures or data ripped from Jibbers or any other game, and no Sketchfab downloads. Only code and measured jump shape numbers.
 - If you download Sketchfab models, respect each model's license and credit the authors.
 
 ## License

@@ -1,11 +1,11 @@
-// Batch helper: dumps each ported Shredsauce terrain's heights (float32, row-major [z][x], metres) so the
+// Batch helper: dumps each ported terrain's heights (float32, row-major [z][x], metres) so the
 // jumps in them can be measured. Opens the scenes read-only and never saves them.
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-public static class ShredsauceJumpSampler
+public static class JumpSampler
 {
     public static void Dump()
     {
@@ -14,7 +14,7 @@ public static class ShredsauceJumpSampler
         for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-ssOut") outDir = args[i + 1];
         foreach (var name in new[] { "ChillSesh", "Olympic2018", "MooseMtn", "RockARail" })
         {
-            EditorSceneManager.OpenScene($"Assets/ShredsaucePort/{name}/Shredsauce_{name}.unity", OpenSceneMode.Single);
+            EditorSceneManager.OpenScene($"Assets/MapPort/{name}/Port_{name}.unity", OpenSceneMode.Single);
             var t = Object.FindFirstObjectByType<Terrain>();
             var td = t.terrainData; int r = td.heightmapResolution;
             var h = td.GetHeights(0, 0, r, r);
@@ -31,9 +31,9 @@ public static class ShredsauceJumpSampler
 
 // Batch self-test for the Jump Placer: builds one jump into the Olympic port terrain (in memory only, the
 // scene is not saved) and writes the centre-line heights before/after to -ssOut/placer_test.csv.
-public static class ShredsauceJumpPlacerTest
+public static class JumpPlacerTest
 {
-    // Puts a terrain back exactly as ShredsauceJumpSampler.Dump wrote it (heights are metres = normalised * 1024).
+    // Puts a terrain back exactly as JumpSampler.Dump wrote it (heights are metres = normalised * 1024).
     public static void Restore()
     {
         string file = null, scene = null;
@@ -59,15 +59,15 @@ public static class ShredsauceJumpPlacerTest
         string outDir = null; string refName = null;
         var args = System.Environment.GetCommandLineArgs();
         for (int i = 0; i < args.Length - 1; i++) { if (args[i] == "-ssOut") outDir = args[i + 1]; if (args[i] == "-ssRef") refName = args[i + 1]; }
-        EditorSceneManager.OpenScene("Assets/ShredsaucePort/Olympic2018/Shredsauce_Olympic2018.unity", OpenSceneMode.Single);
-        var w = ScriptableObject.CreateInstance<ShredsauceJumpPlacer>();
-        var T = typeof(ShredsauceJumpPlacer);
+        EditorSceneManager.OpenScene("Assets/MapPort/Olympic2018/Port_Olympic2018.unity", OpenSceneMode.Single);
+        var w = ScriptableObject.CreateInstance<JibbersJumpPlacer>();
+        var T = typeof(JibbersJumpPlacer);
         var F = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
         var lib = T.GetProperty("Lib", F).GetValue(null);
         var refs = (System.Collections.IList)lib.GetType().GetField("references").GetValue(lib);
         var presets = (System.Collections.IList)lib.GetType().GetField("presets").GetValue(lib);
         object pick = presets[2];
-        foreach (var r in refs) if (refName != null && ((ShredsauceJumpPlacer.JumpShape)r).name.StartsWith(refName)) pick = r;
+        foreach (var r in refs) if (refName != null && ((JibbersJumpPlacer.JumpShape)r).name.StartsWith(refName)) pick = r;
         T.GetMethod("Use", F).Invoke(w, new[] { pick });
         var lip = new Vector3(0f, 0f, -960f);   // on the Olympic slope
         var t = Terrain.activeTerrains[0];
@@ -90,7 +90,7 @@ public static class ShredsauceJumpPlacerTest
             sb.AppendLine($"{s},{before[k]},{t.SampleHeight(p) + t.transform.position.y},0,{t.SampleHeight(p + side * 8) + t.transform.position.y}");
         }
         System.IO.File.WriteAllText(System.IO.Path.Combine(outDir, "placer_test.csv"), sb.ToString());
-        Debug.Log($"[PlacerTest] shape {((ShredsauceJumpPlacer.JumpShape)pick).name} dir {dir} lip {lip}");
+        Debug.Log($"[PlacerTest] shape {((JibbersJumpPlacer.JumpShape)pick).name} dir {dir} lip {lip}");
         // top-down height patch for a visual check
         var td = t.terrainData; int res = td.heightmapResolution; float cell = td.size.x / (res - 1);
         int cx = Mathf.RoundToInt((lip.x - t.transform.position.x) / cell), cz = Mathf.RoundToInt((lip.z - t.transform.position.z) / cell);

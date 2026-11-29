@@ -1,5 +1,5 @@
 // Builds the "Jibbers Terrain Park" map: a 1 km valley with a park run down the middle.
-//   Jump line (left):   five Shredsauce-sized jumps, made with the Jump Placer's measured shapes.
+//   Jump line (left):   five park-sized jumps, made with the Jump Placer's measured shapes.
 //   Rail line (middle): twelve of the game's rails and boxes, set to the slope.
 //   Jib line (right):   tubes, banana and spine boxes, picnic tables.
 // Plus spawns at the top of each line, trees on the valley sides, rock showing on steep faces, piste signs.
@@ -153,7 +153,7 @@ public static class TerrainParkBuilder
         objects.SetParent(tgo.transform, false);
         objects.SetAsFirstSibling();
 
-        // ---- jumps, using the Jump Placer and the Shredsauce library
+        // ---- jumps, using the Jump Placer and the measured jump library
         string jumps = PlaceJumps(terrain);
 
         // ---- snow mask: rock shows through on faces steeper than ~38 deg
@@ -242,7 +242,7 @@ public static class TerrainParkBuilder
     // the Jump Placer's own code, driven from here, so the jumps are the same shapes you'd place by hand
     static string PlaceJumps(Terrain terrain)
     {
-        var T = Type.GetType("ShredsauceJumpPlacer") ?? AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("ShredsauceJumpPlacer")).FirstOrDefault(t => t != null);
+        var T = Type.GetType("JibbersJumpPlacer") ?? AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("JibbersJumpPlacer")).FirstOrDefault(t => t != null);
         if (T == null) return "Jump Placer not found, no jumps";
         const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
         var w = ScriptableObject.CreateInstance(T);
@@ -261,7 +261,7 @@ public static class TerrainParkBuilder
             T.GetField("autoAim", F).SetValue(w, false);
             T.GetField("aim", F).SetValue(w, Vector3.back);
             T.GetMethod("Apply", F).Invoke(w, null);
-            names.Add(((ShredsauceJumpPlacer.JumpShape)presets[pi]).name.Split(' ')[1]);
+            names.Add(((JibbersJumpPlacer.JumpShape)presets[pi]).name.Split(' ')[1]);
         }
         UnityEngine.Object.DestroyImmediate(w);
         return string.Join(", ", names);

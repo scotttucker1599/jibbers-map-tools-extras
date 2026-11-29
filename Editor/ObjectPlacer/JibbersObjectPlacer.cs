@@ -15,7 +15,7 @@ public class JibbersObjectPlacer : EditorWindow
 {
     class Item { public string name, category; public GameObject prefab; public bool builtIn; public CustomMapObject cmo; }
 
-    static readonly string[] Categories = { "All", "Rails", "Boxes", "Tubes", "Ledges", "Skatepark", "Spines", "Street", "Shredsauce", "Game", "Props", "Lifts", "My assets" };
+    static readonly string[] Categories = { "All", "Rails", "Boxes", "Tubes", "Ledges", "Skatepark", "Spines", "Street", "Park Kit", "Game", "Props", "Lifts", "My assets" };
     const string LibraryRoot = "Assets/JibbersRailLibrary/";
     static List<Item> items;
 
@@ -80,7 +80,7 @@ public class JibbersObjectPlacer : EditorWindow
                 if (path.Contains("/Editor/")) continue;
                 var go = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if (go == null || go.GetComponentsInChildren<Renderer>(true).Length == 0) continue;
-                // the generated Rail Library sorts itself by folder (Rails, Boxes, Tubes, Ledges, Shredsauce)
+                // the generated Rail Library sorts itself by folder (Rails, Boxes, Tubes, Ledges, Park Kit)
                 string cat = path.StartsWith(LibraryRoot) ? path.Substring(LibraryRoot.Length).Split('/')[0] : "My assets";
                 if (!Categories.Contains(cat)) cat = "My assets";
                 items.Add(new Item { name = Path.GetFileNameWithoutExtension(path), category = cat, prefab = go, cmo = go.GetComponent<CustomMapObject>() });

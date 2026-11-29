@@ -1,4 +1,4 @@
-# Find jumps in the dumped Shredsauce terrains: a kicker (surface really rising in the downhill direction)
+# Find jumps in the dumped reference terrains: a kicker (surface really rising in the downhill direction)
 # ending at a lip, then a deck or gap, a knuckle and a landing steeper than 14 deg. Measures each one.
 import sys, struct, json, numpy as np
 from scipy import ndimage as nd

@@ -9,11 +9,11 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
-// Rebuilds a Shredsauce level (decoded from shredsauce.com level data into a small JSON file)
+// Rebuilds a level from the original game (decoded from the original game's level data into a small JSON file)
 // as a Jibbers map in a NEW additive scene, so any scene already open is left untouched.
 // Nothing here saves a scene: the generated terrain, meshes and materials are written as assets
-// under Assets/ShredsaucePort/<slug>/ so the scene can be saved later if wanted.
-public static class ShredsaucePortBuilder
+// under Assets/MapPort/<slug>/ so the scene can be saved later if wanted.
+public static class MapPortBuilder
 {
     [Serializable] class Obj { public string n; public float[] p; public float[] r; public float[] s; public float[] c; public int m; }
     [Serializable] class Level
@@ -24,7 +24,7 @@ public static class ShredsaucePortBuilder
         public float[] heights;
         public float[] trees;
         public List<Obj> objs;
-        // Optional: Shredsauce's snow paint layer (weight 0..1, [z * snowRes + x]); 0 = dirt.
+        // Optional: the original game's snow paint layer (weight 0..1, [z * snowRes + x]); 0 = dirt.
         public int snowRes;
         public float[] snow;
         // Optional: the level's real tree model (see BuildTreePrefab) and its texture folder.
@@ -33,10 +33,10 @@ public static class ShredsaucePortBuilder
 
     [Serializable] class TreeMesh { public float[] v, uv, n; public int[] sub0, sub1; }
 
-    const string RootFolder = "Assets/ShredsaucePort";
+    const string RootFolder = "Assets/MapPort";
     const float CellSize = 64f;
 
-    // Shredsauce prefab sizes in local units, inferred from how pieces tile in the level data.
+    // The original game prefab sizes in local units, inferred from how pieces tile in the level data.
     static readonly Dictionary<string, Vector3> BlockUnits = new Dictionary<string, Vector3>
     {
         { "Objects/Primitives/1x1x1 concrete block", new Vector3(1, 1, 1) },
@@ -72,7 +72,7 @@ public static class ShredsaucePortBuilder
         EnsureFolder(dir + "/Meshes");
         EnsureFolder(dir + "/Materials");
 
-        // Real Shredsauce prefabs (rails, box, quarter pipe, gate, flag, fence) and their textures.
+        // Real original-game prefabs (rails, box, quarter pipe, gate, flag, fence) and their textures.
         var prefabs = new Dictionary<string, Prefab>();
         var textures = new Dictionary<string, Texture2D>();
         if (!string.IsNullOrEmpty(prefabsJson) && File.Exists(prefabsJson))
@@ -106,7 +106,7 @@ public static class ShredsaucePortBuilder
         cam.tag = "MainCamera";
         cam.farClipPlane = 5000;
 
-        var root = new GameObject("Shredsauce_" + slug);
+        var root = new GameObject("Port_" + slug);
         var objectsRoot = new GameObject("Objects").transform;
         objectsRoot.SetParent(root.transform, false);
 
@@ -138,7 +138,7 @@ public static class ShredsaucePortBuilder
                 StampBox(h, res, size, origin0, sp, sr, sd);
                 bakedSlabs++;
             }
-        // Fill narrow slits: in Shredsauce the snow slabs are boxes, so the thin gaps between them are
+        // Fill narrow slits: in the original game the snow slabs are boxes, so the thin gaps between them are
         // hidden by the boxes' sides; baked into a heightmap they become dark trenches. A morphological
         // closing (max filter then min filter) fills any trench narrower than ~3 m and never lowers the
         // ground, so kickers, landings and real gaps keep their shape.
@@ -187,9 +187,9 @@ public static class ShredsaucePortBuilder
         var terrain = tgo.GetComponent<Terrain>();
         var snowMat = AssetDatabase.LoadAssetAtPath<Material>("Packages/fun.jibbers.map-tools/Materials/SnowTerrain.mat");
         if (snowMat != null) terrain.materialTemplate = snowMat;
-        // Shredsauce paints dirt into the terrain. Jibbers draws its rock colour where the snow mask's
+        // The original game paints dirt into the terrain. Jibbers draws its rock colour where the snow mask's
         // red channel is 0, so the level's snow paint layer becomes the mask. Anywhere a snow slab was
-        // baked in stays snow, since in Shredsauce those slabs are snow boxes drawn over the paint.
+        // baked in stays snow, since in the original game those slabs are snow boxes drawn over the paint.
         Texture2D snowMaskTex = null;
         if (snowMat != null && lv.snow != null && lv.snowRes > 1 && lv.snow.Length == lv.snowRes * lv.snowRes)
         {
@@ -230,10 +230,10 @@ public static class ShredsaucePortBuilder
             mat = new Material(shader != null ? shader : Shader.Find("Universal Render Pipeline/Lit"));
             var q = new Color(Mathf.RoundToInt(col.r * 15) / 15f, Mathf.RoundToInt(col.g * 15) / 15f, Mathf.RoundToInt(col.b * 15) / 15f, 1);
             mat.SetColor("_BaseColor", q);
-            // Shredsauce lights blocks with a flat toon shader (bright ambient, no dark faces). A little
+            // The original game lights blocks with a flat toon shader (bright ambient, no dark faces). A little
             // emission in the block's own colour keeps shaded faces from going muddy under Jibbers' lighting.
             if (mat.HasProperty("_EmissionColor")) { mat.SetColor("_EmissionColor", q * 0.35f); mat.EnableKeyword("_EMISSION"); }
-            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.45f);   // Shredsauce's _Glossiness
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.45f);   // The original game's _Glossiness
             AssetDatabase.CreateAsset(mat, $"{dir}/Materials/mat_{key:X5}.mat");
             mats[key] = mat;
             return mat;
@@ -262,7 +262,7 @@ public static class ShredsaucePortBuilder
             if (snowMatObj != null) return snowMatObj;
             snowMatObj = new Material(shader != null ? shader : Shader.Find("Universal Render Pipeline/Lit"));
             // Plain bright white with a little emission, so faces turned from the sun stay snow-white
-            // and overlapping slabs blend into one surface like they do in Shredsauce (a greyish texture
+            // and overlapping slabs blend into one surface like they do in the original game (a greyish texture
             // plus shading made every slab read as a separate blue-grey sheet).
             snowMatObj.SetColor("_BaseColor", Color.white);
             if (snowMatObj.HasProperty("_EmissionColor"))
@@ -317,7 +317,7 @@ public static class ShredsaucePortBuilder
                 bool ledge = IsLedge(dims);
                 bool snowSlab = !ledge && (o.c == null || o.c.Length < 3) && o.n.EndsWith("10x10x10 cube");
                 var g = G(ledge ? "ledge" : snowSlab ? "snow" : "block", pos);
-                // Shredsauce's uncoloured "10x10x10 cube" is its snow sculpting block (hills, kickers,
+                // The original game's uncoloured "10x10x10 cube" is its snow sculpting block (hills, kickers,
                 // landings), so it gets snow, not concrete; grey made the buried slabs read as shards.
                 bool snowBlock = (o.c == null || o.c.Length < 3) && o.n.EndsWith("10x10x10 cube");
                 var mat = snowBlock ? SnowMat() : MatFor(o.c, o.m, new Color(0.62f, 0.62f, 0.62f));
@@ -330,9 +330,9 @@ public static class ShredsaucePortBuilder
             }
             else if (prefabs.TryGetValue(o.n, out var pf))
             {
-                // Real Shredsauce prefab mesh, textures and colliders, extracted from the game data.
+                // Real original-game prefab mesh, textures and colliders, extracted from the game data.
                 bool isJib = o.n.StartsWith("Objects/Rails/") || o.n.EndsWith("/bigcylinder") || o.n.EndsWith("/cbox");
-                // meshCol prefabs (landings, halfpipe, C-box) collide with their own mesh, as in Shredsauce
+                // meshCol prefabs (landings, halfpipe, C-box) collide with their own mesh, as in the original game
                 string kind = pf.meshCol ? (isJib ? "railmesh" : "snowmesh") : isJib ? "rail" : o.n == "Objects/Pipe/Medium_qp" ? "qp" : "deco";
                 var g = G(kind, pos);
                 Color tint = o.c != null && o.c.Length >= 3 ? new Color(o.c[0], o.c[1], o.c[2]) : Color.white;
@@ -404,7 +404,7 @@ public static class ShredsaucePortBuilder
             // Snow slabs are terrain shaping, often buried with only an edge showing: no shadows,
             // or their edges throw long dark streaks across the slope.
             // No shadows from placed objects: Jibbers draws hard, dark shadows, and the open stair treads, thin
-            // poles and rails threw long stripes that read as holes in the snow (Shredsauce's are faint).
+            // poles and rails threw long stripes that read as holes in the snow (the original game's are faint).
             mr.shadowCastingMode = ShadowCastingMode.Off;
 
             var cmo = go.AddComponent<CustomMapObject>();
@@ -440,11 +440,11 @@ public static class ShredsaucePortBuilder
         // ---- Exporter
         var exporter = root.AddComponent<MapExporter>();
         var so = new SerializedObject(exporter);
-        so.FindProperty("mapName").stringValue = $"{lv.title} (Shredsauce port)";
+        so.FindProperty("mapName").stringValue = $"{lv.title} (port)";
         so.FindProperty("idOverride").stringValue = mapId;
         so.FindProperty("author").stringValue = lv.author;
         so.FindProperty("camStartPosition").vector3Value = spawnPos + new Vector3(0, 8, -12);
-        // Shredsauce levels are lit by a high midday sun; a low sun makes every exposed slab edge cast long streaks.
+        // The original game levels are lit by a high midday sun; a low sun makes every exposed slab edge cast long streaks.
         so.FindProperty("overrideTime").boolValue = true;
         so.FindProperty("rawTime").boolValue = false;
         so.FindProperty("dayTimeHours").floatValue = 12.5f;
@@ -464,7 +464,7 @@ public static class ShredsaucePortBuilder
         return report.ToString();
     }
 
-    // Batch mode: -executeMethod ShredsaucePortBuilder.BatchBuildAndExport -ssJson <path> -ssSlug <slug> -ssId <map id>
+    // Batch mode: -executeMethod MapPortBuilder.BatchBuildAndExport -ssJson <path> -ssSlug <slug> -ssId <map id>
     // Builds into a new untitled scene, exports the .jbrmap, and saves no scene.
     public static void BatchBuildAndExport()
     {
@@ -472,13 +472,13 @@ public static class ShredsaucePortBuilder
         string Arg(string k) { int i = Array.IndexOf(args, k); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
         string slug = Arg("-ssSlug");
         Build(Arg("-ssJson"), slug, Arg("-ssId"), Arg("-ssPrefabs"), Arg("-ssTex"));
-        Debug.Log("[ShredsaucePort] " + Export("Shredsauce_" + slug));
-        // Optional, only when asked for: -ssScenePath Assets/ShredsaucePort/<slug>/<name>.unity (a new file)
+        Debug.Log("[MapPort] " + Export("Port_" + slug));
+        // Optional, only when asked for: -ssScenePath Assets/MapPort/<slug>/<name>.unity (a new file)
         string scenePath = Arg("-ssScenePath");
         if (!string.IsNullOrEmpty(scenePath))
         {
             bool ok = EditorSceneManager.SaveScene(SceneManager.GetActiveScene(), scenePath);
-            Debug.Log($"[ShredsaucePort] scene saved to {scenePath}: {ok}");
+            Debug.Log($"[MapPort] scene saved to {scenePath}: {ok}");
         }
     }
 
@@ -492,15 +492,15 @@ public static class ShredsaucePortBuilder
 
     const int BakeRes = 4097;   // 0.5 m: halves the stair-stepping on baked slab walls (Unity maximum)
 
-    // Shredsauce's own tree (ScotsPine, about 24 m tall): needles (alpha clipped, double sided) and trunk,
-    // with its 0.8 m x 20 m capsule collider. Written as assets under Assets/ShredsaucePort/Trees.
+    // The original game's own tree (ScotsPine, about 24 m tall): needles (alpha clipped, double sided) and trunk,
+    // with its 0.8 m x 20 m capsule collider. Written as assets under Assets/MapPort/Trees.
     static GameObject BuildTreePrefab(string treeJson, string texDir)
     {
         string folder = RootFolder + "/Trees";
         EnsureFolder(folder);
         var tm = JsonUtility.FromJson<TreeMesh>(File.ReadAllText(treeJson));
         int nv = tm.v.Length / 3;
-        var mesh = new Mesh { name = "ShredsaucePine" };
+        var mesh = new Mesh { name = "PortPine" };
         mesh.SetVertices(Enumerable.Range(0, nv).Select(i => new Vector3(tm.v[i * 3], tm.v[i * 3 + 1], tm.v[i * 3 + 2])).ToList());
         mesh.SetNormals(Enumerable.Range(0, nv).Select(i => new Vector3(tm.n[i * 3], tm.n[i * 3 + 1], tm.n[i * 3 + 2])).ToList());
         mesh.SetUVs(0, Enumerable.Range(0, nv).Select(i => new Vector2(tm.uv[i * 2], tm.uv[i * 2 + 1])).ToList());
@@ -508,8 +508,8 @@ public static class ShredsaucePortBuilder
         mesh.SetTriangles(tm.sub0, 0);
         mesh.SetTriangles(tm.sub1, 1);
         mesh.RecalculateBounds();
-        AssetDatabase.DeleteAsset(folder + "/ShredsaucePine.asset");
-        AssetDatabase.CreateAsset(mesh, folder + "/ShredsaucePine.asset");
+        AssetDatabase.DeleteAsset(folder + "/PortPine.asset");
+        AssetDatabase.CreateAsset(mesh, folder + "/PortPine.asset");
 
         Texture2D Tex(string file)
         {
@@ -517,7 +517,7 @@ public static class ShredsaucePortBuilder
             if (!File.Exists(dst) && texDir != null && File.Exists(Path.Combine(texDir, file))) { File.Copy(Path.Combine(texDir, file), dst); AssetDatabase.ImportAsset(dst); }
             return AssetDatabase.LoadAssetAtPath<Texture2D>(dst);
         }
-        // Unlit, like Shredsauce's flat toon trees: the needle cards face every way, and lit two-sided
+        // Unlit, like the original game's flat toon trees: the needle cards face every way, and lit two-sided
         // cards with one normal leave most of the tree in grey sky light.
         var shader = Shader.Find("Custom/CustomObjectUnlit") ?? Shader.Find("Custom/CustomObjectLit");
         Material Mat(string name, Texture2D tex, bool clip)
@@ -538,21 +538,21 @@ public static class ShredsaucePortBuilder
             AssetDatabase.CreateAsset(m, folder + "/" + name + ".mat");
             return m;
         }
-        var needles = Mat("ShredsaucePine_Needles", Tex("ScotsPinebranches.png"), true);
-        var trunk = Mat("ShredsaucePine_Trunk", Tex("ScotsPineTrunk.png"), false);
+        var needles = Mat("PortPine_Needles", Tex("ScotsPinebranches.png"), true);
+        var trunk = Mat("PortPine_Trunk", Tex("ScotsPineTrunk.png"), false);
 
-        var go = new GameObject("ShredsaucePine");
+        var go = new GameObject("PortPine");
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var mr = go.AddComponent<MeshRenderer>();
         mr.sharedMaterials = new[] { needles, trunk };
         var cap = go.AddComponent<CapsuleCollider>();
         cap.center = new Vector3(0, 7, 0); cap.radius = 0.8f; cap.height = 20f; cap.direction = 1;
-        var prefab = PrefabUtility.SaveAsPrefabAsset(go, folder + "/ShredsaucePine.prefab");
+        var prefab = PrefabUtility.SaveAsPrefabAsset(go, folder + "/PortPine.prefab");
         UnityEngine.Object.DestroyImmediate(go);
         return prefab;
     }
 
-    // Shredsauce's uncoloured "10x10x10 cube" is its snow sculpting block; every one of them
+    // The original game's uncoloured "10x10x10 cube" is its snow sculpting block; every one of them
     // gets pressed into the terrain.
     static bool IsSnowSlab(Obj o, out Vector3 pos, out Quaternion rot, out Vector3 dims)
     {

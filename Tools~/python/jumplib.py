@@ -24,7 +24,7 @@ for nm, lo, hi in classes:
     a = [j for j in keep if lo <= j['lipHeight'] < hi]
     p = {k: round(float(np.median([j[k] for j in a])), 2) for k in P}
     p['deckDrop'] = round(float(np.median([max(j['deckDrop'], 0) for j in a])), 2)
-    p['name'] = f'Shredsauce {nm} (median of {len(a)})'; p['count'] = len(a)
+    p['name'] = f'Park Kit {nm} (median of {len(a)})'; p['count'] = len(a)
     presets.append(p); print(p)
 refs = [dict({k: j[k] for k in P}, name=j['name'], map=j['map'], x=j['x'], y=j['y'], z=j['z'], runInAngle=j['runInAngle'],
              profile=j['profile'], profileStart=round(j['profileStart'] - j['lipT'], 2)) for j in keep]

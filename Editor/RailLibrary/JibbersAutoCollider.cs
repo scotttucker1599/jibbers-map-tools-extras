@@ -185,7 +185,7 @@ public static class JibbersAutoCollider
             EditorSceneManager.MarkSceneDirty(cmo.gameObject.scene);
             scene++;
         }
-        // library prefabs with non-convex mesh colliders (Shredsauce halfpipe, landing, C-box)
+        // library prefabs with non-convex mesh colliders (Park Kit halfpipe, landing, C-box)
         foreach (var path in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/JibbersRailLibrary" }).Select(AssetDatabase.GUIDToAssetPath))
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);

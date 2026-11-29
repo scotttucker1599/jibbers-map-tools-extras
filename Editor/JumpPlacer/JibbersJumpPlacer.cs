@@ -1,7 +1,7 @@
 // Jump Placer: click in the Scene view to put a jump (kicker, deck, knuckle, landing) into the terrain.
-// Shapes come from ShredsauceJumpLibrary.json: 193 jumps measured from the ported Shredsauce maps
+// Shapes come from JibbersJumpLibrary.json: 193 jumps measured from the ported reference maps
 // (Chill Sesh, Olympic 2018, Moose Mtn, Rock A Rail) plus Small / Medium / Large / XL medians of them.
-// Menu: Tools > Shredsauce > Jump Placer. Every Apply is one Undo step (Ctrl+Z). Nothing is saved for you.
+// Menu: Tools > Jibbers > Jump Placer. Every Apply is one Undo step (Ctrl+Z). Nothing is saved for you.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,7 +9,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-public class ShredsauceJumpPlacer : EditorWindow
+public class JibbersJumpPlacer : EditorWindow
 {
     [Serializable]
     public class JumpShape
@@ -38,15 +38,15 @@ public class ShredsauceJumpPlacer : EditorWindow
     Vector2 scroll;
     bool hoverValid; Vector3 hover;
 
-    [MenuItem("Tools/Shredsauce/Jump Placer")]
-    static void Open() => GetWindow<ShredsauceJumpPlacer>("Jump Placer");
+    [MenuItem("Tools/Jibbers/Jump Placer")]
+    static void Open() => GetWindow<JibbersJumpPlacer>("Jump Placer");
 
     static Library Lib
     {
         get
         {
             if (lib != null) return lib;
-            var guid = AssetDatabase.FindAssets("ShredsauceJumpLibrary").FirstOrDefault();
+            var guid = AssetDatabase.FindAssets("JibbersJumpLibrary").FirstOrDefault();
             var path = guid != null ? AssetDatabase.GUIDToAssetPath(guid) : null;
             lib = path != null && File.Exists(path) ? JsonUtility.FromJson<Library>(File.ReadAllText(path)) : new Library();
             return lib;
@@ -74,11 +74,11 @@ public class ShredsauceJumpPlacer : EditorWindow
         using (new EditorGUILayout.HorizontalScope())
         {
             foreach (var p in Lib.presets)
-                if (GUILayout.Button(p.name.Replace("Shredsauce ", "").Split(' ')[0])) Use(p);
+                if (GUILayout.Button(p.name.Replace("Park ", "").Split(' ')[0])) Use(p);
         }
         using (new EditorGUILayout.HorizontalScope())
         {
-            if (GUILayout.Button($"Pick a Shredsauce jump ({Lib.references.Count})..."))
+            if (GUILayout.Button($"Pick a measured jump ({Lib.references.Count})..."))
             {
                 var m = new GenericMenu();
                 foreach (var r in Lib.references.OrderBy(r => r.map).ThenBy(r => r.lipHeight))
@@ -91,7 +91,7 @@ public class ShredsauceJumpPlacer : EditorWindow
             if (GUILayout.Button("Random", GUILayout.Width(70)) && Lib.references.Count > 0)
                 Use(Lib.references[UnityEngine.Random.Range(0, Lib.references.Count)]);
         }
-        if (Lib.references.Count == 0) EditorGUILayout.HelpBox("ShredsauceJumpLibrary.json not found, only Custom shapes.", MessageType.Warning);
+        if (Lib.references.Count == 0) EditorGUILayout.HelpBox("JibbersJumpLibrary.json not found, only Custom shapes.", MessageType.Warning);
 
         EditorGUI.BeginChangeCheck();
         EditorGUILayout.Space();
@@ -163,7 +163,7 @@ public class ShredsauceJumpPlacer : EditorWindow
         if (changed) SceneView.RepaintAll();
     }
 
-    // side view: the Shredsauce original (grey) and what will be built on a hill of the same run-in angle (green)
+    // side view: the measured original (grey) and what will be built on a hill of the same run-in angle (green)
     void DrawGraph(Rect r)
     {
         if (Event.current.type != EventType.Repaint) return;
@@ -190,7 +190,7 @@ public class ShredsauceJumpPlacer : EditorWindow
         float sc = Mathf.Min((r.width - 16) / Mathf.Max(xmax - xmin, 1), (r.height - 16) / Mathf.Max(ymax - ymin, 1));
         Vector3 P(Vector2 v) => new Vector3(r.x + 8 + (v.x - xmin) * sc, r.yMax - 8 - (v.y - ymin) * sc);
         foreach (var (col, pts) in lines) { Handles.color = col; Handles.DrawAAPolyLine(2f, pts.Select(P).ToArray()); }
-        GUI.Label(new Rect(r.x + 4, r.y + 2, r.width, 16), shape.profile != null && !source.EndsWith("(edited)") ? "grey: Shredsauce original   green: what gets built" : "green: what gets built (same scale both ways)", EditorStyles.miniLabel);
+        GUI.Label(new Rect(r.x + 4, r.y + 2, r.width, 16), shape.profile != null && !source.EndsWith("(edited)") ? "grey: measured original   green: what gets built" : "green: what gets built (same scale both ways)", EditorStyles.miniLabel);
     }
 
     // ---------------------------------------------------------------- shape

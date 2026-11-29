@@ -1,6 +1,6 @@
 // Generates the Rail Library used by the Object Placer: ~1150 park features (rails, boxes, tubes, ledges in
 // 12 shapes, 4 lengths, 2 heights, 2 colours) with grind colliders and Jibbers jib settings, plus the real
-// Shredsauce rails/boxes/props when their extracted data is given (-rlShred <prefabs_unity.json> -rlShredTex <dir>).
+// Park Kit rails/boxes/props when their extracted data is given (-rlShred <prefabs_unity.json> -rlShredTex <dir>).
 // Menu: Tools > Jibbers > Generate Rail Library. Batch: -executeMethod RailLibraryGenerator.Batch
 using System;
 using System.Collections.Generic;
@@ -67,7 +67,7 @@ public static class RailLibraryGenerator
     public static string Generate(string shredJson, string shredTex)
     {
         EnsureFolder(Root + "/Materials"); EnsureFolder(Root + "/Meshes");
-        foreach (var c in new[] { "Rails", "Boxes", "Tubes", "Ledges", "Shredsauce" }) EnsureFolder($"{Root}/{c}");
+        foreach (var c in new[] { "Rails", "Boxes", "Tubes", "Ledges", "Park Kit" }) EnsureFolder($"{Root}/{c}");
         var postMat = MakeMat("Posts", new Color(0.22f, 0.22f, 0.24f), 0.3f);
         var mats = Palette.Select(p => MakeMat(p.name, p.col, 0.55f)).ToArray();
         int made = 0;
@@ -87,9 +87,9 @@ public static class RailLibraryGenerator
         }
         finally { AssetDatabase.StopAssetEditing(); }
         int shred = 0;
-        if (!string.IsNullOrEmpty(shredJson) && File.Exists(shredJson)) shred = MakeShredsauce(shredJson, shredTex);
+        if (!string.IsNullOrEmpty(shredJson) && File.Exists(shredJson)) shred = MakeParkKit(shredJson, shredTex);
         AssetDatabase.SaveAssets();
-        return $"[RailLibrary] generated {made} features + {shred} Shredsauce objects in {Root}";
+        return $"[RailLibrary] generated {made} features + {shred} Park Kit objects in {Root}";
     }
 
     // ---------------------------------------------------------------- shapes
@@ -261,17 +261,17 @@ public static class RailLibraryGenerator
         UnityEngine.Object.DestroyImmediate(go);
     }
 
-    // ---------------------------------------------------------------- Shredsauce models
+    // ---------------------------------------------------------------- Park Kit models
 
     [Serializable] class SPart { public float[] v; public float[] uv; public int[] f; public string tex; }
     [Serializable] class SCol { public float[] c; public float[] r; public float[] s; }
     [Serializable] class SPrefab { public string name; public List<SPart> parts; public List<SCol> cols; public bool meshCol; }
     [Serializable] class SSet { public List<SPrefab> prefabs; }
 
-    static int MakeShredsauce(string json, string texDir)
+    static int MakeParkKit(string json, string texDir)
     {
         var set = JsonUtility.FromJson<SSet>(File.ReadAllText(json));
-        string folder = Root + "/Shredsauce";
+        string folder = Root + "/Park Kit";
         EnsureFolder(folder + "/Textures");
         int made = 0;
         var seen = new HashSet<string>();
@@ -281,7 +281,7 @@ public static class RailLibraryGenerator
             if (p.name.Contains("/letters/") || p.name.Contains("shinylightcube") || !seen.Add(shortName)) continue;
             bool jib = p.name.StartsWith("Objects/Rails/") || shortName == "bigcylinder" || shortName == "cbox";
             bool snow = p.name.Contains("/Pipe/") || p.name.Contains("/Landings/");
-            var mesh = new Mesh { name = "Shredsauce " + shortName, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            var mesh = new Mesh { name = "Park Kit " + shortName, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var subs = new List<List<int>>(); var mats = new List<Material>();
             foreach (var part in p.parts)
             {
@@ -299,13 +299,13 @@ public static class RailLibraryGenerator
                     if (!File.Exists(dst) && File.Exists(Path.Combine(texDir, part.tex))) { File.Copy(Path.Combine(texDir, part.tex), dst); AssetDatabase.ImportAsset(dst); }
                     tex = AssetDatabase.LoadAssetAtPath<Texture2D>(dst);
                 }
-                mats.Add(MakeMat("Shredsauce " + (string.IsNullOrEmpty(part.tex) ? "plain" : Path.GetFileNameWithoutExtension(part.tex)), Color.white, 0.2f, tex));
+                mats.Add(MakeMat("Park Kit " + (string.IsNullOrEmpty(part.tex) ? "plain" : Path.GetFileNameWithoutExtension(part.tex)), Color.white, 0.2f, tex));
             }
             mesh.SetVertices(v); mesh.SetUVs(0, uv);
             mesh.subMeshCount = subs.Count;
             for (int i = 0; i < subs.Count; i++) mesh.SetTriangles(subs[i], i);
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
-            string meshPath = $"{Root}/Meshes/Shredsauce {shortName}.asset";
+            string meshPath = $"{Root}/Meshes/Park Kit {shortName}.asset";
             AssetDatabase.DeleteAsset(meshPath); AssetDatabase.CreateAsset(mesh, meshPath);
             var go = new GameObject(shortName);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -326,7 +326,7 @@ public static class RailLibraryGenerator
             var cmo = go.AddComponent<CustomMapObject>();
             cmo.surfaceType = jib ? SurfaceType.Jib : snow ? SurfaceType.Snow : SurfaceType.Generic;
             cmo.intendedUpMethod = p.cols.Count > 1 ? IntendedUpMethod.PerBodyYUpZForward : IntendedUpMethod.LocalBody;
-            PrefabUtility.SaveAsPrefabAsset(go, $"{folder}/Shredsauce {shortName}.prefab");
+            PrefabUtility.SaveAsPrefabAsset(go, $"{folder}/Park Kit {shortName}.prefab");
             UnityEngine.Object.DestroyImmediate(go);
             made++;
         }
